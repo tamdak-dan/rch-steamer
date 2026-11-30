@@ -95,6 +95,23 @@ OPTIONAL_TAG_MAP = {
     "PLC_rFlowFiltered": ("GVL_HMI.stHmiStatus.stProcess.rFlowFiltered", pyads.PLCTYPE_REAL),
     # SPA flush progress: pressure crossings so far (FB_SpaFlush.nCrossings, TwinCAT 06ff602)
     "PLC_nSpaCrossings": ("GVL_HMI.stHmiStatus.stProcess.nSpaCorssings", pyads.PLCTYPE_UINT),
+    # DB15 remote I/O (GVL_REMOTE_DB15), shown on the run page while DB15 mode is selected
+    "PLC_bDb15RemoteEnable":   ("GVL_REMOTE_DB15.bRemoteEnable",   pyads.PLCTYPE_BOOL),
+    "PLC_bDb15SesEnable":      ("GVL_REMOTE_DB15.bSesEnable",      pyads.PLCTYPE_BOOL),
+    "PLC_bDb15DeliveryEnable": ("GVL_REMOTE_DB15.bDeliveryEnable", pyads.PLCTYPE_BOOL),
+    "PLC_bDb15FaultReset":     ("GVL_REMOTE_DB15.bCmdFaultReset",  pyads.PLCTYPE_BOOL),
+    "PLC_bDb15AutofillEnable": ("GVL_REMOTE_DB15.bAutofillEnable", pyads.PLCTYPE_BOOL),
+    "PLC_nDb15SetFlow":        ("GVL_REMOTE_DB15.nSetFlow",        pyads.PLCTYPE_INT),
+    "PLC_bDb15RemoteActive":   ("GVL_REMOTE_DB15.bRemoteActive",   pyads.PLCTYPE_BOOL),
+    "PLC_bDb15SystemOk":       ("GVL_REMOTE_DB15.bSystemOk",       pyads.PLCTYPE_BOOL),
+    "PLC_bDb15SteamFlowing":   ("GVL_REMOTE_DB15.bSteamFlowing",   pyads.PLCTYPE_BOOL),
+    "PLC_bDb15AtSetpoint":     ("GVL_REMOTE_DB15.bAtSetpoint",     pyads.PLCTYPE_BOOL),
+    "PLC_nDb15FlowMeasured":   ("GVL_REMOTE_DB15.nFlowMeasured",   pyads.PLCTYPE_INT),
+    # External line heater (H4) allowed: Maint page "Ext heater" mode.
+    # Feedback is FB_StateMachine's enable; the two commands are pulses the PLC clears (FB_Hmi).
+    "PLC_bExtHeaterEnabled": ("MAIN.fbStateMachine.bExtHeaterEnable", pyads.PLCTYPE_BOOL),
+    "PLC_bExtHeaterOn":      ("GVL_HMI.stHmiCommand.bExtHeaterOn",    pyads.PLCTYPE_BOOL),
+    "PLC_bExtHeaterOff":     ("GVL_HMI.stHmiCommand.bExtHeaterOff",   pyads.PLCTYPE_BOOL),
 }
 OPTIONAL_RECHECK_S = 30
 
@@ -330,11 +347,17 @@ class AdsWorker(QObject):
     @Slot(str, object)
     def write_tag(self, key: str, value):
         # Fail loudly on a typo'd key rather than silently doing nothing.
-        if key not in TAG_MAP:
+        if key in TAG_MAP:
+            symbol, plc_type = TAG_MAP[key]
+        elif key in OPTIONAL_TAG_MAP:
+            if not self._optional_ok.get(key):
+                self.error_occurred.emit(f"PLC program has no {OPTIONAL_TAG_MAP[key][0]}; write skipped")
+                return
+            symbol, plc_type = OPTIONAL_TAG_MAP[key]
+        else:
             self.error_occurred.emit(f"Unknown tag: {key}")
             return
 
-        symbol, plc_type = TAG_MAP[key]
         try:
             self._plc.write_by_name(symbol, value, plc_type)
         except pyads.ADSError as e:

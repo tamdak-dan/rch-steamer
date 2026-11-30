@@ -163,6 +163,31 @@ QPushButton#btn_SetFlow {
 }
 
 /* Run page: InitMain startup checklist (shown only in InitMain) */
+/* Run page: DB15 signal panel (shown in DB15 mode) */
+QFrame#frm_Db15Status {
+    background-color: #2a2a2a;
+    border: 2px solid #000000;
+    border-radius: 5px;
+}
+QFrame#frm_Db15Status QLabel {
+    background: transparent;
+    border: none;
+}
+QLabel#lbl_Db15Title {
+    font-size: 15px;
+    font-weight: bold;
+}
+QLabel#lbl_Db15Head {
+    font-size: 12px;
+    color: #aaaaaa;
+}
+QLabel#lbl_Db15Sig {
+    font-size: 13px;
+}
+QLabel#lbl_Db15Value {
+    font-size: 13px;
+    font-weight: bold;
+}
 QFrame#frm_InitChecklist {
     background-color: #2a2a2a;
     border: 2px solid #000000;
