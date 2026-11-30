@@ -296,7 +296,7 @@ class RunScreen(QWidget):
         for key, (lbl, name) in self._db15_labels.items():
             v = values.get(key)
             if name is None:
-                lbl.setText("—" if v is None else f"{v / self.DB15_FULL_COUNTS * self.DB15_FULL_VOLTS:.2f} V")
+                lbl.setText("—" if v is None else f"{v / self.DB15_FULL_COUNTS * self.DB15_FULL_VOLTS:.1f} V")
             else:
                 if v is None:                        # PLC program doesn't have this tag
                     lbl.setText(f'<span style="color:{self.DB15_OFF}">○</span> {name}')
@@ -320,7 +320,7 @@ class RunScreen(QWidget):
     def _send_setpoint(self, sp: float):
         self._pending_sp = sp
         self._pending_until = time.monotonic() + self.SETPOINT_SETTLE_S
-        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.2f}")
+        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.1f}")
         self.flow_setpoint_changed.emit(sp)
 
     INIT_CHECK_STATE = "InitMain"   # the box only shows in this state
@@ -364,7 +364,7 @@ class RunScreen(QWidget):
                 self._pending_sp = None       # PLC has it (or gave up waiting): follow the PLC again
             else:
                 return                        # write still on its way: keep showing what was sent
-        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.2f}")   # the number always shows the PLC's value
+        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.1f}")   # the number always shows the PLC's value
 
     def _on_ses_clicked(self):
         self.ui.PLC_bCmdSes.setChecked(self._ses_on)        # undo the tap's own flip; PLC decides

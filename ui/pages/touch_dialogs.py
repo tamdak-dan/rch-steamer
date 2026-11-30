@@ -24,14 +24,14 @@ class TouchKeypad(QDialog):
     mode:
       "ip"       digits and '.', e.g. 192.168.137.10
       "pin"      digits only, shown as dots
-      "decimal"  a number with up to DEC_PLACES decimals, e.g. 12.5
+      "decimal"  a number with up to DEC_PLACES decimals, e.g. 12.5 (used for the flow setpoint)
       a template made of '#' plus separators, e.g. "####-##-##" or "##:##:##".
                  Digits fill the '#' slots in order; OK unlocks once every slot is filled.
     """
     PIN_MAX = 8
     IP_MAX = 15
     DEC_MAX = 6          # characters, e.g. "123.45"
-    DEC_PLACES = 2
+    DEC_PLACES = 1       # flow setpoint is shown to one decimal, so it's typed to one too
 
     def __init__(self, parent, title: str, mode: str = "ip", initial: str = "", fill: bool = False):
         super().__init__(parent, Qt.Dialog | Qt.FramelessWindowHint)
