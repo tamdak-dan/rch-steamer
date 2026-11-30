@@ -107,11 +107,9 @@ OPTIONAL_TAG_MAP = {
     "PLC_bDb15SteamFlowing":   ("GVL_REMOTE_DB15.bSteamFlowing",   pyads.PLCTYPE_BOOL),
     "PLC_bDb15AtSetpoint":     ("GVL_REMOTE_DB15.bAtSetpoint",     pyads.PLCTYPE_BOOL),
     "PLC_nDb15FlowMeasured":   ("GVL_REMOTE_DB15.nFlowMeasured",   pyads.PLCTYPE_INT),
-    # External line heater (H4) allowed: Maint page "Ext heater" mode.
-    # Feedback is FB_StateMachine's enable; the two commands are pulses the PLC clears (FB_Hmi).
-    "PLC_bExtHeaterEnabled": ("MAIN.fbStateMachine.bExtHeaterEnable", pyads.PLCTYPE_BOOL),
-    "PLC_bExtHeaterOn":      ("GVL_HMI.stHmiCommand.bExtHeaterOn",    pyads.PLCTYPE_BOOL),
-    "PLC_bExtHeaterOff":     ("GVL_HMI.stHmiCommand.bExtHeaterOff",   pyads.PLCTYPE_BOOL),
+    # External line heater (H4) allowed: Maint page "Ext heater" mode. Read for the
+    # button's state and written TRUE/FALSE by it, like Init purge.
+    "PLC_bMaintExtHeater": ("GVL_HMI.stHmiSetpoints.bSetExternalHeater", pyads.PLCTYPE_BOOL),
 }
 OPTIONAL_RECHECK_S = 30
 
