@@ -215,7 +215,7 @@ class RunScreen(QWidget):
     def _on_set_flow_clicked(self):
         top = self._model_slm
         typed = TouchKeypad.get_value(self, f"Flow setpoint (0 - {top} SLM)", "decimal",
-                                      self.ui.PLC_nSteamFlowStpt.text())
+                                      self.ui.PLC_nSteamFlowStpt.text(), fill=True)
         if typed is None:
             return                            # cancelled
         try:

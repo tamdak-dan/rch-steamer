@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout
 from PySide6.QtCore import Qt
 
 
@@ -33,27 +33,23 @@ class TouchKeypad(QDialog):
     DEC_MAX = 6          # characters, e.g. "123.45"
     DEC_PLACES = 2
 
-    def __init__(self, parent, title: str, mode: str = "ip", initial: str = ""):
+    def __init__(self, parent, title: str, mode: str = "ip", initial: str = "", fill: bool = False):
         super().__init__(parent, Qt.Dialog | Qt.FramelessWindowHint)
         self.setObjectName("TouchDialog")
+        self.setProperty("fill", fill)          # style.qss: bigger text when it fills the screen
         self.setModal(True)
         self._mode = mode
         self._is_template = mode not in ("ip", "pin", "decimal")
         self._text = "" if self._is_template or mode == "pin" else initial
         self._fresh = bool(self._text)          # first key replaces a pre-filled value
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 16)
-        layout.setSpacing(8)
-
         lbl_title = QLabel(title)
         lbl_title.setObjectName("td_Title")
-        layout.addWidget(lbl_title)
+        lbl_title.setWordWrap(fill)
 
         self._display = QLabel()
         self._display.setObjectName("td_Display")
-        self._display.setMinimumHeight(48)
-        layout.addWidget(self._display)
+        self._display.setMinimumHeight(72 if fill else 48)
 
         grid = QGridLayout()
         grid.setSpacing(6)
@@ -62,16 +58,14 @@ class TouchKeypad(QDialog):
             btn = QPushButton(key)
             btn.setObjectName("td_Key")
             btn.setMinimumSize(80, 52)
+            if fill:
+                btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)   # keys share the whole left side
             btn.setFocusPolicy(Qt.NoFocus)
             if key == ".":
                 btn.setVisible(mode in ("ip", "decimal"))    # keeps its grid cell so the layout doesn't shift
                 btn.setEnabled(mode in ("ip", "decimal"))
             btn.clicked.connect(lambda _c=False, k=key: self._on_key(k))
             grid.addWidget(btn, i // 3, i % 3)
-        layout.addLayout(grid)
-
-        actions = QHBoxLayout()
-        actions.setSpacing(6)
         btn_cancel = QPushButton("Cancel")
         btn_cancel.setObjectName("td_Cancel")
         btn_cancel.setMinimumHeight(52)
@@ -82,12 +76,44 @@ class TouchKeypad(QDialog):
         self._btn_ok.setMinimumHeight(52)
         self._btn_ok.setFocusPolicy(Qt.NoFocus)
         self._btn_ok.clicked.connect(self.accept)
-        actions.addWidget(btn_cancel)
-        actions.addWidget(self._btn_ok)
-        layout.addLayout(actions)
+
+        if fill:
+            # whole screen, landscape: keys on the left, value and OK/Cancel on the right
+            for btn in (btn_cancel, self._btn_ok):
+                btn.setMinimumHeight(90)
+            layout = QHBoxLayout(self)
+            layout.setContentsMargins(14, 14, 14, 14)
+            layout.setSpacing(14)
+            grid.setSpacing(8)
+            layout.addLayout(grid, 3)
+            side = QVBoxLayout()
+            side.setSpacing(10)
+            side.addWidget(lbl_title)
+            side.addWidget(self._display)
+            side.addStretch(1)
+            side.addWidget(self._btn_ok)
+            side.addWidget(btn_cancel)
+            layout.addLayout(side, 2)
+        else:
+            layout = QVBoxLayout(self)
+            layout.setContentsMargins(16, 12, 16, 16)
+            layout.setSpacing(8)
+            layout.addWidget(lbl_title)
+            layout.addWidget(self._display)
+            layout.addLayout(grid)
+            actions = QHBoxLayout()
+            actions.setSpacing(6)
+            actions.addWidget(btn_cancel)
+            actions.addWidget(self._btn_ok)
+            layout.addLayout(actions)
 
         self._refresh()
-        _center_on_parent(self, parent)
+        if fill and parent is not None:
+            win = parent.window()
+            self.setFixedSize(win.size())
+            self.move(win.frameGeometry().topLeft())     # same reference as _center_on_parent
+        else:
+            _center_on_parent(self, parent)
 
     # ---- key handling -----------------------------------------------------
     def _slots(self) -> int:
@@ -145,9 +171,10 @@ class TouchKeypad(QDialog):
         return self._text
 
     @staticmethod
-    def get_value(parent, title: str, mode: str = "ip", initial: str = ""):
-        """Show the keypad; returns the entered text, or None if cancelled."""
-        dlg = TouchKeypad(parent, title, mode, initial)
+    def get_value(parent, title: str, mode: str = "ip", initial: str = "", fill: bool = False):
+        """Show the keypad; returns the entered text, or None if cancelled.
+        fill=True covers the whole window with bigger keys."""
+        dlg = TouchKeypad(parent, title, mode, initial, fill)
         return dlg.value() if dlg.exec() == QDialog.Accepted else None
 
 

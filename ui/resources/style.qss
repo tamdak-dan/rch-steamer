@@ -83,8 +83,9 @@ QLabel#PLC_nSteamFlowMeasured {
     font-weight: bold;
     font-family: __proj_font__
 }
-QLabel#PLC_nSteamFlowStpt {             /* same size as the measured flow; not bold so the reading stands out */
+QLabel#PLC_nSteamFlowStpt {             /* same size and weight as the measured flow */
     font-size: 46px;
+    font-weight: bold;
     font-family: __proj_font__
 }
 
@@ -356,6 +357,20 @@ QPushButton#td_Key {
 }
 QPushButton#td_Ok {
     background-color: __button_bg_color__;
+}
+/* Full-screen keypad (Set flow): bigger text for the bigger keys */
+QDialog#TouchDialog[fill="true"] QLabel#td_Title {
+    font-size: 22px;
+}
+QDialog#TouchDialog[fill="true"] QLabel#td_Display {
+    font-size: 40px;
+}
+QDialog#TouchDialog[fill="true"] QPushButton#td_Key {
+    font-size: 36px;
+}
+QDialog#TouchDialog[fill="true"] QPushButton#td_Ok,
+QDialog#TouchDialog[fill="true"] QPushButton#td_Cancel {
+    font-size: 24px;
 }
 QPushButton#td_Ok:disabled {
     background-color: #2a2a2a;
