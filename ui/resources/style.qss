@@ -83,30 +83,9 @@ QLabel#PLC_nSteamFlowMeasured {
     font-weight: bold;
     font-family: __proj_font__
 }
-QLabel#PLC_nSteamFlowStpt { 
-    font-size: __B1-font-size__;
+QLabel#PLC_nSteamFlowStpt {             /* same size as the measured flow; not bold so the reading stands out */
+    font-size: 46px;
     font-family: __proj_font__
-}
-
-QSlider#horizontalSlider {
-    min-height: 50px;                    /* touch target; 60px made the HMI 10px taller than the 480px screen */
-}
-QSlider#horizontalSlider::groove:horizontal {
-    height: 16px;
-    border-radius: 8px;
-    background: #555555;
-}
-QSlider#horizontalSlider::sub-page:horizontal {
-    background: #2a82da;                 /* filled part, left of the handle */
-    border-radius: 8px;
-}
-QSlider#horizontalSlider::handle:horizontal {
-    width: 48px;
-    height: 48px;
-    margin: -16px 0;                     /* (handle 48 - groove 16) / 2, centers it */
-    border-radius: 24px;                 /* half the width = circle */
-    background: #ffffff;
-    border: 2px solid #2a82da;
 }
 
 /* Unlocked, off */
@@ -176,7 +155,7 @@ QLabel#lbl_RemoteBanner {
     margin-top: 6px;                     /* gap under the setpoint line */
 }
 
-/* Run page: "Set flow" button at the left of the slider (local mode only) */
+/* Run page: "Set flow" button under the Delivery button */
 QPushButton#btn_SetFlow {
     font-size: 18px;
     padding: 4px 14px;
@@ -221,15 +200,6 @@ QPushButton#PLC_bCmdReset:disabled,
 QPushButton#btn_SetFlow:disabled {
     background-color: #2a2a2a;
     color: #777777;
-    border: 2px dashed #555555;
-}
-
-/* Locked (Remote control mode): grey the fill and handle */
-QSlider#horizontalSlider::sub-page:horizontal:disabled {
-    background: #3c3c3c;
-}
-QSlider#horizontalSlider::handle:horizontal:disabled {
-    background: #2a2a2a;
     border: 2px dashed #555555;
 }
 
