@@ -27,10 +27,8 @@ class MaintScreen(QWidget):
         "PLC_bMaintSV4":       ("PLC_bValveSV4",              "SV-4 Water in",  "Open",    "Closed"),
         "PLC_bMaintDrainMode": ("PLC_bMaintDrainMode", "Drain mode",     "Running", "Air < 5 psi"),
         "PLC_bMaintInitPurge": ("PLC_bMaintInitPurge", "Init purge",     "On",      "Off"),
-        "PLC_bMaintExtHeater": ("PLC_bExtHeaterEnabled", "Ext heater",   "Enabled", "Disabled"),
+        "PLC_bMaintExtHeater": ("PLC_bMaintExtHeater", "Ext heater",     "Enabled", "Disabled"),
     }
-    # Ext heater: the PLC takes separate On/Off pulses rather than one BOOL to write
-    PULSE_COMMANDS = {"PLC_bMaintExtHeater": ("PLC_bExtHeaterOn", "PLC_bExtHeaterOff")}
 
     # Drain mode blows the vessel out with air fed into the DI water line.
     # Only start it once the operator confirms the air supply is safe.
@@ -215,9 +213,5 @@ class MaintScreen(QWidget):
         # starting drain mode needs the operator to confirm the air supply; stopping doesn't
         if name == self.DRAIN_KEY and requested and not TouchConfirm.ask(
                 self, self.DRAIN_CONFIRM_TITLE, self.DRAIN_CONFIRM_TEXT, self.DRAIN_CONFIRM_OK):
-            return
-        if name in self.PULSE_COMMANDS:
-            on_key, off_key = self.PULSE_COMMANDS[name]
-            self.output_requested.emit(on_key if requested else off_key, True)
             return
         self.output_requested.emit(name, requested)
