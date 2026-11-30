@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QAbstractItemView, QHBoxLayout, QHeaderView, QSizePolicy, QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget, QAbstractScrollArea, QStyleOptionViewItem, QStyle
+from PySide6.QtWidgets import QAbstractItemView, QFrame, QGridLayout, QLabel, QHBoxLayout, QHeaderView, QSizePolicy, QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget, QAbstractScrollArea, QStyleOptionViewItem, QStyle
 from PySide6.QtCore import Qt, Signal, QFile, Slot
 from PySide6.QtUiTools import QUiLoader 
 from ui.pages.touch_dialogs import TouchKeypad
@@ -82,6 +82,7 @@ class RunScreen(QWidget):
     DELIVERY_UNLOCKED_STATES = {"SteamFlowing"}   # states where the Delivery button can be used
     # GVL_HMI.stHmiSetpoints.bSetRemoteMode (BYTE): who has the Run page controls
     MODE_LOCAL = 0
+    MODE_DB15 = 2
     REMOTE_BANNER = {1: "REMOTE: EIP", 2: "REMOTE: DB15"}
 
     SES_UNLOCKED_STATES = {"SteamFlowing", "SesOff", "CheckIfHot", "FillWater", "PurgeVessel",
@@ -128,6 +129,8 @@ class RunScreen(QWidget):
             chk.setAttribute(Qt.WA_TransparentForMouseEvents)    # taps go through; operators can't tick it
 
         self._flush_width_fixed = False
+
+        self._build_db15_panel()
 
         # setup fault table
         ROW_H = 30
@@ -200,6 +203,7 @@ class RunScreen(QWidget):
         self.ui.PLC_bCmdReset.setEnabled(local)
         self.ui.btn_SetFlow.setEnabled(local)     # stays visible, locked like the others
         self.ui.lbl_RemoteBanner.setVisible(not local)
+        self._show_db15(mode == self.MODE_DB15, values)
         self.ui.lbl_RemoteBanner.setText(self.REMOTE_BANNER.get(mode, "REMOTE CONTROL"))
 
         # buttons follow the PLC: a fault or reset turns them off on its own
@@ -210,6 +214,91 @@ class RunScreen(QWidget):
         self._show_toggle(self.ui.PLC_bCmdSes, self._ses_on, "System Enabled", "System Disabled")
         self._show_toggle(self.ui.PLC_bCmdDelivery, self._delivery_on, "Delivery Enabled", "Delivery Disabled")
 
+
+    # ---- DB15 signal panel ---------------------------------------------------
+    # GVL_REMOTE_DB15, display only. Shown between the flow readout and Set flow
+    # while DB15 mode is selected. INT values are raw counts (full scale 16383).
+    DB15_INPUTS = (
+        ("PLC_bDb15RemoteEnable",   "Remote"),
+        ("PLC_bDb15SesEnable",      "SES"),
+        ("PLC_bDb15DeliveryEnable", "Delivery"),
+        ("PLC_bDb15FaultReset",     "Reset"),
+        ("PLC_bDb15AutofillEnable", "Autofill"),
+    )
+    DB15_OUTPUTS = (
+        ("PLC_bDb15RemoteActive",   "Active"),
+        ("PLC_bDb15SystemOk",       "System OK"),
+        ("PLC_bDb15SteamFlowing",   "Flowing"),
+        ("PLC_bDb15AtSetpoint",     "At setpt"),
+    )
+    DB15_VALUES = (                   # raw counts, one full-width row each
+        ("PLC_nDb15SetFlow",        "Set flow in"),
+        ("PLC_nDb15FlowMeasured",   "Flow out"),
+    )
+    DB15_ON, DB15_OFF = "#3ddc68", "#5a5a5a"
+
+    def _build_db15_panel(self):
+        frame = QFrame()
+        frame.setObjectName("frm_Db15Status")
+        frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        lay = QVBoxLayout(frame)
+        lay.setContentsMargins(10, 8, 10, 8)
+        lay.setSpacing(4)
+        title = QLabel("DB15 signals")
+        title.setObjectName("lbl_Db15Title")
+        lay.addWidget(title)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(4)
+        self._db15_labels = {}
+        for col, (head, rows) in enumerate((("In", self.DB15_INPUTS), ("Out", self.DB15_OUTPUTS))):
+            h = QLabel(head)
+            h.setObjectName("lbl_Db15Head")
+            grid.addWidget(h, 0, col)
+            for r, (key, name) in enumerate(rows, start=1):
+                lbl = QLabel()
+                lbl.setObjectName("lbl_Db15Sig")
+                lbl.setTextFormat(Qt.RichText)
+                grid.addWidget(lbl, r, col)
+                self._db15_labels[key] = (lbl, name)
+        row = len(self.DB15_INPUTS) + 1
+        for key, name in self.DB15_VALUES:
+            lbl = QLabel(name)
+            lbl.setObjectName("lbl_Db15Sig")
+            val = QLabel()
+            val.setObjectName("lbl_Db15Value")
+            val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            grid.addWidget(lbl, row, 0)
+            grid.addWidget(val, row, 1)
+            self._db15_labels[key] = (val, None)
+            row += 1
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        lay.addLayout(grid)
+        lay.addStretch(1)
+        frame.setVisible(False)
+        # between the flow readout column and the Set flow column; takes the spare width
+        self.ui.horizontalLayout_2.insertWidget(1, frame, 1)
+        self._db15_frame = frame
+        self._db15_last = None
+
+    def _show_db15(self, show: bool, values: dict):
+        self._db15_frame.setVisible(show)
+        if not show:
+            return
+        snap = tuple(values.get(k) for k in self._db15_labels)
+        if snap == self._db15_last:                  # only redraw on a change
+            return
+        self._db15_last = snap
+        for key, (lbl, name) in self._db15_labels.items():
+            v = values.get(key)
+            if name is None:
+                lbl.setText("—" if v is None else str(v))
+            else:
+                if v is None:                        # PLC program doesn't have this tag
+                    lbl.setText(f'<span style="color:{self.DB15_OFF}">○</span> {name}')
+                else:
+                    lbl.setText(f'<span style="color:{self.DB15_ON if v else self.DB15_OFF}">●</span> {name}')
 
     @Slot()
     def _on_set_flow_clicked(self):

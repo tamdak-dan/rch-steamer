@@ -95,6 +95,18 @@ OPTIONAL_TAG_MAP = {
     "PLC_rFlowFiltered": ("GVL_HMI.stHmiStatus.stProcess.rFlowFiltered", pyads.PLCTYPE_REAL),
     # SPA flush progress: pressure crossings so far (FB_SpaFlush.nCrossings, TwinCAT 06ff602)
     "PLC_nSpaCrossings": ("GVL_HMI.stHmiStatus.stProcess.nSpaCorssings", pyads.PLCTYPE_UINT),
+    # DB15 remote I/O (GVL_REMOTE_DB15), shown on the run page while DB15 mode is selected
+    "PLC_bDb15RemoteEnable":   ("GVL_REMOTE_DB15.bRemoteEnable",   pyads.PLCTYPE_BOOL),
+    "PLC_bDb15SesEnable":      ("GVL_REMOTE_DB15.bSesEnable",      pyads.PLCTYPE_BOOL),
+    "PLC_bDb15DeliveryEnable": ("GVL_REMOTE_DB15.bDeliveryEnable", pyads.PLCTYPE_BOOL),
+    "PLC_bDb15FaultReset":     ("GVL_REMOTE_DB15.bCmdFaultReset",  pyads.PLCTYPE_BOOL),
+    "PLC_bDb15AutofillEnable": ("GVL_REMOTE_DB15.bAutofillEnable", pyads.PLCTYPE_BOOL),
+    "PLC_nDb15SetFlow":        ("GVL_REMOTE_DB15.nSetFlow",        pyads.PLCTYPE_INT),
+    "PLC_bDb15RemoteActive":   ("GVL_REMOTE_DB15.bRemoteActive",   pyads.PLCTYPE_BOOL),
+    "PLC_bDb15SystemOk":       ("GVL_REMOTE_DB15.bSystemOk",       pyads.PLCTYPE_BOOL),
+    "PLC_bDb15SteamFlowing":   ("GVL_REMOTE_DB15.bSteamFlowing",   pyads.PLCTYPE_BOOL),
+    "PLC_bDb15AtSetpoint":     ("GVL_REMOTE_DB15.bAtSetpoint",     pyads.PLCTYPE_BOOL),
+    "PLC_nDb15FlowMeasured":   ("GVL_REMOTE_DB15.nFlowMeasured",   pyads.PLCTYPE_INT),
 }
 OPTIONAL_RECHECK_S = 30
 
