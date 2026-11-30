@@ -27,7 +27,10 @@ class MaintScreen(QWidget):
         "PLC_bMaintSV4":       ("PLC_bValveSV4",              "SV-4 Water in",  "Open",    "Closed"),
         "PLC_bMaintDrainMode": ("PLC_bMaintDrainMode", "Drain mode",     "Running", "Air < 5 psi"),
         "PLC_bMaintInitPurge": ("PLC_bMaintInitPurge", "Init purge",     "On",      "Off"),
+        "PLC_bMaintExtHeater": ("PLC_bExtHeaterEnabled", "Ext heater",   "Enabled", "Disabled"),
     }
+    # Ext heater: the PLC takes separate On/Off pulses rather than one BOOL to write
+    PULSE_COMMANDS = {"PLC_bMaintExtHeater": ("PLC_bExtHeaterOn", "PLC_bExtHeaterOff")}
 
     # Drain mode blows the vessel out with air fed into the DI water line.
     # Only start it once the operator confirms the air supply is safe.
@@ -134,9 +137,15 @@ class MaintScreen(QWidget):
 
         # output feedback comes from the PLC, never from the button's own toggle
         for name, (fb_key, label, on_text, off_text) in self.OUTPUTS.items():
+            btn = self._buttons[name]
+            if values.get(fb_key) is None:            # optional tag the PLC program doesn't have
+                self._feedback[name] = False
+                btn.setChecked(False)
+                btn.setEnabled(False)
+                btn.setText(f"{label}\nNot in PLC")
+                continue
             on = bool(values[fb_key])
             self._feedback[name] = on
-            btn = self._buttons[name]
             btn.setChecked(on)
             btn.setText(f"{label}\n{on_text if on else off_text}")
 
@@ -206,5 +215,9 @@ class MaintScreen(QWidget):
         # starting drain mode needs the operator to confirm the air supply; stopping doesn't
         if name == self.DRAIN_KEY and requested and not TouchConfirm.ask(
                 self, self.DRAIN_CONFIRM_TITLE, self.DRAIN_CONFIRM_TEXT, self.DRAIN_CONFIRM_OK):
+            return
+        if name in self.PULSE_COMMANDS:
+            on_key, off_key = self.PULSE_COMMANDS[name]
+            self.output_requested.emit(on_key if requested else off_key, True)
             return
         self.output_requested.emit(name, requested)
