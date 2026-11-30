@@ -107,6 +107,11 @@ OPTIONAL_TAG_MAP = {
     "PLC_bDb15SteamFlowing":   ("GVL_REMOTE_DB15.bSteamFlowing",   pyads.PLCTYPE_BOOL),
     "PLC_bDb15AtSetpoint":     ("GVL_REMOTE_DB15.bAtSetpoint",     pyads.PLCTYPE_BOOL),
     "PLC_nDb15FlowMeasured":   ("GVL_REMOTE_DB15.nFlowMeasured",   pyads.PLCTYPE_INT),
+    # External line heater (H4) allowed: Maint page "Ext heater" mode.
+    # Feedback is FB_StateMachine's enable; the two commands are pulses the PLC clears (FB_Hmi).
+    "PLC_bExtHeaterEnabled": ("MAIN.fbStateMachine.bExtHeaterEnable", pyads.PLCTYPE_BOOL),
+    "PLC_bExtHeaterOn":      ("GVL_HMI.stHmiCommand.bExtHeaterOn",    pyads.PLCTYPE_BOOL),
+    "PLC_bExtHeaterOff":     ("GVL_HMI.stHmiCommand.bExtHeaterOff",   pyads.PLCTYPE_BOOL),
 }
 OPTIONAL_RECHECK_S = 30
 
@@ -342,11 +347,17 @@ class AdsWorker(QObject):
     @Slot(str, object)
     def write_tag(self, key: str, value):
         # Fail loudly on a typo'd key rather than silently doing nothing.
-        if key not in TAG_MAP:
+        if key in TAG_MAP:
+            symbol, plc_type = TAG_MAP[key]
+        elif key in OPTIONAL_TAG_MAP:
+            if not self._optional_ok.get(key):
+                self.error_occurred.emit(f"PLC program has no {OPTIONAL_TAG_MAP[key][0]}; write skipped")
+                return
+            symbol, plc_type = OPTIONAL_TAG_MAP[key]
+        else:
             self.error_occurred.emit(f"Unknown tag: {key}")
             return
 
-        symbol, plc_type = TAG_MAP[key]
         try:
             self._plc.write_by_name(symbol, value, plc_type)
         except pyads.ADSError as e:
