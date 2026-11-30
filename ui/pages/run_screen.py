@@ -217,10 +217,10 @@ class RunScreen(QWidget):
 
     # ---- DB15 signal panel ---------------------------------------------------
     # GVL_REMOTE_DB15, display only. Shown between the flow readout and Set flow
-    # while DB15 mode is selected. INT values are raw counts (full scale 16383).
+    # while DB15 mode is selected. The two analog INTs are shown in volts.
     DB15_INPUTS = (
         ("PLC_bDb15RemoteEnable",   "Remote"),
-        ("PLC_bDb15SesEnable",      "SES"),
+        ("PLC_bDb15SesEnable",      "System"),
         ("PLC_bDb15DeliveryEnable", "Delivery"),
         ("PLC_bDb15FaultReset",     "Reset"),
         ("PLC_bDb15AutofillEnable", "Autofill"),
@@ -231,11 +231,14 @@ class RunScreen(QWidget):
         ("PLC_bDb15SteamFlowing",   "Flowing"),
         ("PLC_bDb15AtSetpoint",     "At setpt"),
     )
-    DB15_VALUES = (                   # raw counts, one full-width row each
+    DB15_VALUES = (                   # analog, one full-width row each, shown 0-5 V
         ("PLC_nDb15SetFlow",        "Set flow in"),
         ("PLC_nDb15FlowMeasured",   "Flow out"),
     )
     DB15_ON, DB15_OFF = "#3ddc68", "#5a5a5a"
+    # DB15 analog: the PLC scales both with 16383 counts = full scale (MAIN, FB_Hmi) = 5 V
+    DB15_FULL_COUNTS = 16383
+    DB15_FULL_VOLTS = 5.0
 
     def _build_db15_panel(self):
         frame = QFrame()
@@ -293,7 +296,7 @@ class RunScreen(QWidget):
         for key, (lbl, name) in self._db15_labels.items():
             v = values.get(key)
             if name is None:
-                lbl.setText("—" if v is None else str(v))
+                lbl.setText("—" if v is None else f"{v / self.DB15_FULL_COUNTS * self.DB15_FULL_VOLTS:.1f} V")
             else:
                 if v is None:                        # PLC program doesn't have this tag
                     lbl.setText(f'<span style="color:{self.DB15_OFF}">○</span> {name}')
@@ -317,7 +320,7 @@ class RunScreen(QWidget):
     def _send_setpoint(self, sp: float):
         self._pending_sp = sp
         self._pending_until = time.monotonic() + self.SETPOINT_SETTLE_S
-        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.2f}")
+        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.1f}")
         self.flow_setpoint_changed.emit(sp)
 
     INIT_CHECK_STATE = "InitMain"   # the box only shows in this state
@@ -361,7 +364,7 @@ class RunScreen(QWidget):
                 self._pending_sp = None       # PLC has it (or gave up waiting): follow the PLC again
             else:
                 return                        # write still on its way: keep showing what was sent
-        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.2f}")   # the number always shows the PLC's value
+        self.ui.PLC_nSteamFlowStpt.setText(f"{sp:.1f}")   # the number always shows the PLC's value
 
     def _on_ses_clicked(self):
         self.ui.PLC_bCmdSes.setChecked(self._ses_on)        # undo the tap's own flip; PLC decides
