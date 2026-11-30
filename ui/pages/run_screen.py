@@ -227,7 +227,7 @@ class RunScreen(QWidget):
     )
     DB15_OUTPUTS = (
         ("PLC_bDb15RemoteActive",   "Active"),
-        ("PLC_bDb15SystemOk",       "System OK"),
+        ("PLC_bDb15SystemOk",       "Sys OK"),
         ("PLC_bDb15SteamFlowing",   "Flowing"),
         ("PLC_bDb15AtSetpoint",     "At setpt"),
     )
@@ -245,7 +245,7 @@ class RunScreen(QWidget):
         frame.setObjectName("frm_Db15Status")
         frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         lay = QVBoxLayout(frame)
-        lay.setContentsMargins(10, 8, 10, 8)
+        lay.setContentsMargins(8, 8, 8, 8)
         lay.setSpacing(4)
         title = QLabel("DB15 signals")
         title.setObjectName("lbl_Db15Title")

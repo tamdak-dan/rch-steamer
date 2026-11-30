@@ -181,11 +181,11 @@ QLabel#lbl_Db15Head {
     font-size: 12px;
     color: #aaaaaa;
 }
-QLabel#lbl_Db15Sig {
-    font-size: 13px;
+QLabel#lbl_Db15Sig {               /* 12px keeps the Run page inside 800 px with the Pi's DejaVu font */
+    font-size: 12px;
 }
 QLabel#lbl_Db15Value {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
 }
 QFrame#frm_InitChecklist {

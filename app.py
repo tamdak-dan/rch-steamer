@@ -42,6 +42,10 @@ def main():
     # 3. Render the window. On the Pi: full screen, no mouse pointer.
     if KIOSK:
         app.setOverrideCursor(Qt.BlankCursor)
+        # Never grow past the screen. If a page ever needs more room than
+        # 800x480 (e.g. a panel appears with wider text), its contents get
+        # squeezed instead of the whole window sliding off the edge.
+        window.setMaximumSize(SCREEN_W, SCREEN_H)
         window.showFullScreen()
     else:
         window.show()
